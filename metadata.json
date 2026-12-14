@@ -1,0 +1,6 @@
+{
+  "name": "Coin Cash",
+  "description": "Mobile-first rewards app where you earn gold coins from offers, daily tasks, and referrals, track your rank on the leaderboard, and redeem gift cards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

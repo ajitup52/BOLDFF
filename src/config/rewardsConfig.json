@@ -1,0 +1,148 @@
+{
+  "app": {
+    "name": "Coin Cash",
+    "bannerText": "Get More Reward in every minute",
+    "referralBonusPoints": 150,
+    "socialFollowPoints": 100,
+    "socialUrl": "https://x.com/coincashrewards"
+  },
+  "featuredOffers": [
+    {
+      "id": "super_offer",
+      "title": "SUPER OFFER",
+      "subtitle": "Guaranteed 900 Coins",
+      "description": "Explore our featured partner app, complete quick setup, and unlock 900 Gold Coins instantly.",
+      "points": 900,
+      "buttonLabel": "Claim",
+      "badge": null,
+      "theme": "super",
+      "category": "offer",
+      "url": "https://play.google.com/store/apps",
+      "icon": "💎",
+      "steps": [
+        "Open the partner offer link below",
+        "Explore the featured app experience",
+        "Tap Confirm & Claim to add 900 Coins to your wallet"
+      ]
+    },
+    {
+      "id": "mega_offer",
+      "title": "MEGA OFFER",
+      "subtitle": "Guaranteed 900 Coins",
+      "description": "Our highest-paying instant reward drop. Try the featured experience and claim 900 Gold Coins once.",
+      "points": 900,
+      "buttonLabel": "Claim Now",
+      "badge": "MOST PAID",
+      "theme": "mega",
+      "category": "offer",
+      "url": "https://play.google.com/store/apps/top",
+      "icon": "🦅",
+      "steps": [
+        "Open the Mega Offer partner link",
+        "Check out the featured reward milestone",
+        "Tap Confirm & Claim to credit 900 Coins instantly"
+      ]
+    }
+  ],
+  "specialTasks": [
+    {
+      "id": "special_app_nova_wallet",
+      "title": "Download this app",
+      "appName": "Nova Finance Tracker",
+      "description": "Install and open Nova Finance Tracker to track budgets and earn your instant coin drop.",
+      "points": 250,
+      "category": "special",
+      "url": "https://play.google.com/store/apps/category/FINANCE",
+      "icon": "💳",
+      "accentBg": "from-indigo-500 to-violet-600"
+    },
+    {
+      "id": "special_app_pulse_beats",
+      "title": "Download this app",
+      "appName": "Pulse Beats Audio",
+      "description": "Discover curated playlists on Pulse Beats and claim 200 bonus coins once.",
+      "points": 200,
+      "category": "special",
+      "url": "https://play.google.com/store/apps/category/MUSIC_AND_AUDIO",
+      "icon": "🎧",
+      "accentBg": "from-rose-500 to-pink-600"
+    },
+    {
+      "id": "special_app_swift_run",
+      "title": "Download this app",
+      "appName": "Swift Dash Arcade",
+      "description": "Try Swift Dash Arcade for 1 minute and collect 200 coins directly in Coin Cash.",
+      "points": 200,
+      "category": "special",
+      "url": "https://play.google.com/store/apps/category/GAME",
+      "icon": "🎮",
+      "accentBg": "from-emerald-500 to-teal-600"
+    },
+    {
+      "id": "special_app_zen_focus",
+      "title": "Download this app",
+      "appName": "Zen Focus Timer",
+      "description": "Start your first focus session in Zen Focus Timer to unlock 200 Gold Coins.",
+      "points": 200,
+      "category": "special",
+      "url": "https://play.google.com/store/apps/category/PRODUCTIVITY",
+      "icon": "⚡",
+      "accentBg": "from-amber-500 to-orange-600"
+    }
+  ],
+  "easyTasks": [
+    {
+      "id": "easy_follow_social",
+      "title": "Stay updated and discover new challenges",
+      "shortTitle": "Follow Coin Cash Community",
+      "description": "Follow our official community channel to catch daily bonus drops and earn 100 Coins.",
+      "points": 100,
+      "category": "easy",
+      "url": "https://x.com/coincashrewards",
+      "buttonLabel": "Follow Us!",
+      "icon": "📣"
+    }
+  ],
+  "redeemOptions": [
+    {
+      "id": "redeem_gplay_5",
+      "title": "$5 Google Play Code",
+      "provider": "Google Play",
+      "valueLabel": "$5.00",
+      "pointsCost": 500,
+      "icon": "▶️",
+      "accent": "from-emerald-500 to-teal-600",
+      "deliveryTime": "Instant – 24 hrs"
+    },
+    {
+      "id": "redeem_amazon_10",
+      "title": "$10 Amazon Gift Card",
+      "provider": "Amazon",
+      "valueLabel": "$10.00",
+      "pointsCost": 1000,
+      "icon": "🛍️",
+      "accent": "from-amber-500 to-orange-600",
+      "deliveryTime": "Within 24 hrs"
+    },
+    {
+      "id": "redeem_paypal_15",
+      "title": "$15 PayPal Cash Reward",
+      "provider": "PayPal",
+      "valueLabel": "$15.00",
+      "pointsCost": 1500,
+      "icon": "💸",
+      "accent": "from-blue-600 to-indigo-700",
+      "deliveryTime": "1–2 business days"
+    },
+    {
+      "id": "redeem_steam_20",
+      "title": "$20 Steam Wallet Code",
+      "provider": "Steam",
+      "valueLabel": "$20.00",
+      "pointsCost": 2000,
+      "icon": "🕹️",
+      "accent": "from-slate-700 to-slate-900",
+      "deliveryTime": "Within 24 hrs"
+    }
+  ]
+}

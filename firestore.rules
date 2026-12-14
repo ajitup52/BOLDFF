@@ -1,0 +1,388 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: default deny all paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // Global Hardened Primitives
+    // =========================================================================
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // =========================================================================
+    // Validation Blueprints (Synchronized with firebase-blueprint.json)
+    // =========================================================================
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+        'uid',
+        'displayName',
+        'email',
+        'photoURL',
+        'points',
+        'totalEarned',
+        'completedCount',
+        'referralCode',
+        'referredBy',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid',
+        'displayName',
+        'email',
+        'photoURL',
+        'points',
+        'totalEarned',
+        'completedCount',
+        'referralCode',
+        'referredBy',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.uid is string && data.uid == userId && data.uid == request.auth.uid && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+      data.email is string && data.email.size() <= 120 &&
+      data.photoURL is string && data.photoURL.size() <= 500 &&
+      data.points is int && data.points >= 0 && data.points <= 10000000 &&
+      data.totalEarned is int && data.totalEarned >= 0 && data.totalEarned <= 10000000 &&
+      data.completedCount is int && data.completedCount >= 0 && data.completedCount <= 10000 &&
+      data.referralCode is string && data.referralCode.size() >= 8 && data.referralCode.size() <= 12 && data.referralCode.matches('^CC[A-Z0-9]{6,10}$') &&
+      data.referredBy is string && data.referredBy.size() <= 12 && (data.referredBy == '' || data.referredBy.matches('^CC[A-Z0-9]{6,10}$')) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidCompletedTask(data, userId, taskId) {
+      return data.keys().hasAll([
+        'taskId',
+        'userId',
+        'title',
+        'category',
+        'pointsAwarded',
+        'completedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'taskId',
+        'userId',
+        'title',
+        'category',
+        'pointsAwarded',
+        'completedAt'
+      ]) &&
+      data.taskId is string && data.taskId == taskId && data.taskId.size() >= 1 && data.taskId.size() <= 64 && data.taskId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.userId is string && data.userId == userId && data.userId == request.auth.uid && data.userId.size() <= 128 && data.userId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+      data.category is string && data.category.size() <= 16 && data.category in ['offer', 'special', 'easy', 'referral'] &&
+      data.pointsAwarded is int && data.pointsAwarded >= 1 && data.pointsAwarded <= 1500 &&
+      data.completedAt is timestamp;
+    }
+
+    function isValidRedeemRequest(data, userId, requestId) {
+      return data.keys().hasAll([
+        'requestId',
+        'userId',
+        'rewardId',
+        'rewardTitle',
+        'provider',
+        'pointsCost',
+        'deliveryEmail',
+        'status',
+        'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'requestId',
+        'userId',
+        'rewardId',
+        'rewardTitle',
+        'provider',
+        'pointsCost',
+        'deliveryEmail',
+        'status',
+        'createdAt'
+      ]) &&
+      data.requestId is string && data.requestId == requestId && data.requestId.size() >= 1 && data.requestId.size() <= 64 && data.requestId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.userId is string && data.userId == userId && data.userId == request.auth.uid && data.userId.size() <= 128 && data.userId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.rewardId is string && data.rewardId.size() >= 1 && data.rewardId.size() <= 64 && data.rewardId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.rewardTitle is string && data.rewardTitle.size() >= 1 && data.rewardTitle.size() <= 100 &&
+      data.provider is string && data.provider.size() >= 1 && data.provider.size() <= 60 &&
+      data.pointsCost is int && data.pointsCost >= 100 && data.pointsCost <= 1000000 &&
+      data.deliveryEmail is string && data.deliveryEmail.size() >= 5 && data.deliveryEmail.size() <= 120 && data.deliveryEmail.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$') &&
+      data.status is string && data.status.size() <= 16 && data.status in ['pending', 'approved', 'rejected'] &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidTransaction(data, userId, transactionId) {
+      return data.keys().hasAll([
+        'transactionId',
+        'userId',
+        'type',
+        'title',
+        'points',
+        'status',
+        'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'transactionId',
+        'userId',
+        'type',
+        'title',
+        'points',
+        'status',
+        'createdAt'
+      ]) &&
+      data.transactionId is string && data.transactionId == transactionId && data.transactionId.size() >= 1 && data.transactionId.size() <= 64 && data.transactionId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.userId is string && data.userId == userId && data.userId == request.auth.uid && data.userId.size() <= 128 && data.userId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.type is string && data.type.size() <= 16 && data.type in ['earn', 'redeem', 'referral'] &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+      data.points is int && (
+        (data.type == 'redeem' && data.points <= -100 && data.points >= -1000000) ||
+        (data.type in ['earn', 'referral'] && data.points >= 1 && data.points <= 1500)
+      ) &&
+      data.status is string && data.status.size() <= 16 && data.status in ['completed', 'pending'] &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidLeaderboardEntry(data, userId) {
+      return data.keys().hasAll([
+        'uid',
+        'displayName',
+        'photoURL',
+        'points',
+        'completedCount',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid',
+        'displayName',
+        'photoURL',
+        'points',
+        'completedCount',
+        'updatedAt'
+      ]) &&
+      data.uid is string && data.uid == userId && data.uid == request.auth.uid && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+      data.photoURL is string && data.photoURL.size() <= 500 &&
+      data.points is int && data.points >= 0 && data.points <= 10000000 &&
+      data.completedCount is int && data.completedCount >= 0 && data.completedCount <= 10000 &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidReferralCode(data, code) {
+      return data.keys().hasAll([
+        'code',
+        'ownerUid',
+        'ownerName',
+        'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'code',
+        'ownerUid',
+        'ownerName',
+        'createdAt'
+      ]) &&
+      data.code is string && data.code == code && data.code.size() >= 8 && data.code.size() <= 12 && data.code.matches('^CC[A-Z0-9]{6,10}$') &&
+      data.ownerUid is string && data.ownerUid == request.auth.uid && data.ownerUid.size() <= 128 && data.ownerUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 80 &&
+      data.createdAt is timestamp;
+    }
+
+    // =========================================================================
+    // Collection: /users/{userId} (Private PII-Isolated Account)
+    // =========================================================================
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isVerified() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().points == 0 &&
+        incoming().totalEarned == 0 &&
+        incoming().completedCount == 0 &&
+        incoming().referredBy == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/leaderboard/$(userId)) &&
+        existsAfter(/databases/$(database)/documents/referralCodes/$(incoming().referralCode));
+
+      allow update: if isVerified() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().referralCode == existing().referralCode &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          // Action 1: Earn task or offer reward
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['points', 'totalEarned', 'completedCount', 'updatedAt']) &&
+            incoming().points > existing().points &&
+            (incoming().points - existing().points) <= 1500 &&
+            incoming().totalEarned == existing().totalEarned + (incoming().points - existing().points) &&
+            incoming().completedCount == existing().completedCount + 1
+          ) ||
+          // Action 2: Apply friend referral code (one-time)
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['points', 'totalEarned', 'completedCount', 'referredBy', 'updatedAt']) &&
+            existing().referredBy == '' &&
+            incoming().referredBy.size() >= 8 &&
+            incoming().referredBy != existing().referralCode &&
+            (incoming().points - existing().points) == 150 &&
+            incoming().totalEarned == existing().totalEarned + 150 &&
+            incoming().completedCount == existing().completedCount + 1 &&
+            exists(/databases/$(database)/documents/referralCodes/$(incoming().referredBy)) &&
+            get(/databases/$(database)/documents/referralCodes/$(incoming().referredBy)).data.ownerUid != request.auth.uid
+          ) ||
+          // Action 3: Redeem coins from wallet
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['points', 'updatedAt']) &&
+            incoming().points < existing().points &&
+            (existing().points - incoming().points) >= 100
+          ) ||
+          // Action 4: Sync profile display details
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'updatedAt'])
+          )
+        );
+
+      allow delete: if false;
+
+      // Subcollection: /users/{userId}/completedTasks/{taskId}
+      match /completedTasks/{taskId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(taskId);
+        allow list: if isOwner(userId) && isValidId(userId) && resource.data.userId == request.auth.uid;
+
+        allow create: if isVerified() &&
+          isValidId(userId) &&
+          isValidId(taskId) &&
+          isOwner(userId) &&
+          isValidCompletedTask(incoming(), userId, taskId) &&
+          incoming().completedAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          getAfter(/databases/$(database)/documents/users/$(userId)).data.points ==
+            get(/databases/$(database)/documents/users/$(userId)).data.points + incoming().pointsAwarded;
+
+        allow update, delete: if false;
+      }
+
+      // Subcollection: /users/{userId}/redeemRequests/{requestId}
+      match /redeemRequests/{requestId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(requestId);
+        allow list: if isOwner(userId) && isValidId(userId) && resource.data.userId == request.auth.uid;
+
+        allow create: if isVerified() &&
+          isValidId(userId) &&
+          isValidId(requestId) &&
+          isOwner(userId) &&
+          isValidRedeemRequest(incoming(), userId, requestId) &&
+          incoming().status == 'pending' &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.points >= incoming().pointsCost &&
+          getAfter(/databases/$(database)/documents/users/$(userId)).data.points ==
+            get(/databases/$(database)/documents/users/$(userId)).data.points - incoming().pointsCost;
+
+        allow update, delete: if false;
+      }
+
+      // Subcollection: /users/{userId}/transactions/{transactionId}
+      match /transactions/{transactionId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(transactionId);
+        allow list: if isOwner(userId) && isValidId(userId) && resource.data.userId == request.auth.uid;
+
+        allow create: if isVerified() &&
+          isValidId(userId) &&
+          isValidId(transactionId) &&
+          isOwner(userId) &&
+          isValidTransaction(incoming(), userId, transactionId) &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update, delete: if false;
+      }
+    }
+
+    // =========================================================================
+    // Collection: /leaderboard/{userId} (Public PII-Free Leaderboard)
+    // =========================================================================
+
+    match /leaderboard/{userId} {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if isSignedIn() && resource.data.points >= 0;
+
+      allow create: if isVerified() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidLeaderboardEntry(incoming(), userId) &&
+        incoming().updatedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/users/$(userId)) &&
+        getAfter(/databases/$(database)/documents/users/$(userId)).data.points == incoming().points;
+
+      allow update: if isVerified() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidLeaderboardEntry(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().updatedAt == request.time && (
+          // Action 1: Sync points and completed count atomically with /users/{userId}
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['points', 'completedCount', 'updatedAt']) &&
+            getAfter(/databases/$(database)/documents/users/$(userId)).data.points == incoming().points
+          ) ||
+          // Action 2: Sync public display name / avatar
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'updatedAt'])
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    // =========================================================================
+    // Collection: /referralCodes/{code} (Public Single-Doc Code Lookup, No PII)
+    // =========================================================================
+
+    match /referralCodes/{code} {
+      allow get: if isSignedIn() && isValidId(code);
+      allow list: if false;
+
+      allow create: if isVerified() &&
+        isValidId(code) &&
+        isValidReferralCode(incoming(), code) &&
+        incoming().createdAt == request.time &&
+        !exists(/databases/$(database)/documents/referralCodes/$(code));
+
+      allow update, delete: if false;
+    }
+  }
+}

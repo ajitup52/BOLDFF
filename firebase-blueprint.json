@@ -1,0 +1,362 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account record containing live points balance, referral code, and PII isolated strictly to the owner.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "User email address (PII, owner-only).",
+          "maxLength": 120
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "User profile photo URL or empty string.",
+          "maxLength": 500
+        },
+        "points": {
+          "type": "integer",
+          "description": "Current available coin points balance."
+        },
+        "totalEarned": {
+          "type": "integer",
+          "description": "Lifetime total coin points earned."
+        },
+        "completedCount": {
+          "type": "integer",
+          "description": "Total number of completed tasks and offers."
+        },
+        "referralCode": {
+          "type": "string",
+          "description": "Unique immutable referral code for inviting friends.",
+          "minLength": 8,
+          "maxLength": 12,
+          "pattern": "^CC[A-Z0-9]{6,10}$"
+        },
+        "referredBy": {
+          "type": "string",
+          "description": "Referral code applied by this user, or empty string if none.",
+          "maxLength": 12
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when user profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when user profile was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "photoURL",
+        "points",
+        "totalEarned",
+        "completedCount",
+        "referralCode",
+        "referredBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CompletedTask": {
+      "title": "CompletedTask",
+      "description": "Immutable record of a one-time completed task, offer, or bonus under a user.",
+      "type": "object",
+      "properties": {
+        "taskId": {
+          "type": "string",
+          "description": "Unique task or offer ID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Owner UID matching parent user document.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Task or offer title.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "description": "Category of task.",
+          "enum": ["offer", "special", "easy", "referral"]
+        },
+        "pointsAwarded": {
+          "type": "integer",
+          "description": "Points awarded when completing this task."
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of completion."
+        }
+      },
+      "required": [
+        "taskId",
+        "userId",
+        "title",
+        "category",
+        "pointsAwarded",
+        "completedAt"
+      ]
+    },
+    "RedeemRequest": {
+      "title": "RedeemRequest",
+      "description": "Immutable redemption request submitted by the user from Wallet.",
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "description": "Unique redeem request ID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Owner UID matching parent user document.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "rewardId": {
+          "type": "string",
+          "description": "Reward option ID from rewardsConfig.",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "rewardTitle": {
+          "type": "string",
+          "description": "Display title of the redeemed reward.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "provider": {
+          "type": "string",
+          "description": "Gift card or payout provider name.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "pointsCost": {
+          "type": "integer",
+          "description": "Coin points deducted for this redemption."
+        },
+        "deliveryEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Email address where gift card code will be delivered.",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "status": {
+          "type": "string",
+          "description": "Current fulfillment status.",
+          "enum": ["pending", "approved", "rejected"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of redeem request."
+        }
+      },
+      "required": [
+        "requestId",
+        "userId",
+        "rewardId",
+        "rewardTitle",
+        "provider",
+        "pointsCost",
+        "deliveryEmail",
+        "status",
+        "createdAt"
+      ]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Immutable wallet transaction history entry for earned coins, referral bonuses, and redemptions.",
+      "type": "object",
+      "properties": {
+        "transactionId": {
+          "type": "string",
+          "description": "Unique transaction ID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Owner UID matching parent user document.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "description": "Transaction category.",
+          "enum": ["earn", "redeem", "referral"]
+        },
+        "title": {
+          "type": "string",
+          "description": "Human-readable description of transaction.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "points": {
+          "type": "integer",
+          "description": "Signed points delta (positive for earn/referral, negative for redeem)."
+        },
+        "status": {
+          "type": "string",
+          "description": "Transaction status.",
+          "enum": ["completed", "pending"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of transaction."
+        }
+      },
+      "required": [
+        "transactionId",
+        "userId",
+        "type",
+        "title",
+        "points",
+        "status",
+        "createdAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public leaderboard profile containing no PII (no email/phone), synced with the user's points.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "User UID matching the document ID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public display name.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Public avatar URL or empty string.",
+          "maxLength": 500
+        },
+        "points": {
+          "type": "integer",
+          "description": "Current points balance for ranking."
+        },
+        "completedCount": {
+          "type": "integer",
+          "description": "Number of completed tasks."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last leaderboard update."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "photoURL",
+        "points",
+        "completedCount",
+        "updatedAt"
+      ]
+    },
+    "ReferralCode": {
+      "title": "ReferralCode",
+      "description": "Public lookup mapping from referral code to owner UID and public name (zero PII).",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "Referral code matching document ID.",
+          "minLength": 8,
+          "maxLength": 12,
+          "pattern": "^CC[A-Z0-9]{6,10}$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "UID of the user who owns this referral code.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerName": {
+          "type": "string",
+          "description": "Public display name of the referrer.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of registration."
+        }
+      },
+      "required": [
+        "code",
+        "ownerUid",
+        "ownerName",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account documents strictly isolated to the authenticated owner."
+    },
+    "/users/{userId}/completedTasks/{taskId}": {
+      "schema": { "$ref": "#/entities/CompletedTask" },
+      "description": "Subcollection of one-time completed tasks and offers per user."
+    },
+    "/users/{userId}/redeemRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/RedeemRequest" },
+      "description": "Subcollection of user gift card and payout redemption requests."
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/Transaction" },
+      "description": "Subcollection of immutable wallet earn/redeem/referral ledger entries."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "PII-free public leaderboard documents ordered by points."
+    },
+    "/referralCodes/{code}": {
+      "schema": { "$ref": "#/entities/ReferralCode" },
+      "description": "Single-document lookup table for validating referral codes without exposing user emails."
+    }
+  }
+}
